@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block title %}Sobre{% endblock %}
+{% block content %}<section class="wrap page"><span class="tag">SOBRE O PROJETO</span>
+<h1>Portal Saúde & Bem-Estar</h1>
+<p>Desenvolvido por {{ config.EQUIPE }} a partir do Nexo Fit, o portal reúne suas medições em um histórico que você pode consultar a cada novo registro.</p>
+<div class="grid three">{% for nome,desc in [('Calculadora','Consulte seu IMC, peso de referência e estimativa de gordura corporal sem precisar de uma conta.'),('Histórico e metas','Compare seu peso e percentual de gordura com os objetivos que você definiu.'),('Evolução em fotos','Reveja a foto, os indicadores e as anotações de cada medição por período.')] %}
+<article class="card"><span class="tag">0{{ loop.index }}</span><h2>{{ nome }}</h2><p>{{ desc }}</p></article>{% endfor %}</div>
+<p>Projeto acadêmico para adultos. Use dados fictícios e imagens de exemplo nas demonstrações.</p>
+<a class="btn primary" href="/#calcular">Experimentar a calculadora</a></section>{% endblock %}

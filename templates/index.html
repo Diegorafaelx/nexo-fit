@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% from '_campos.html' import csrf, bio, peso with context %}
+{% block content %}
+<div class="auth-grid">
+<section class="auth-visual"><a class="brand" href="/"><span class="brand-mark">NF</span><span>Nexo Fit<small>FITNESS & BEM-ESTAR</small></span></a>
+<div class="auth-copy"><span class="eyebrow light">PORTAL SAÚDE & BEM-ESTAR</span>
+<h1>Seu ritmo.<br> Sua evolução.</h1>
+<p>Acompanhe seus treinos, registre medidas e compare sua evolução em fotos.</p>
+<a class="btn fitness-cta" href="{{ '/dashboard' if g.usuario else '/register' }}">{{ 'Meu painel' if g.usuario else 'Criar conta' }} →</a></div>
+<span class="visual-footer">NEXO FIT / MOVIMENTE-SE</span></section>
+<section class="auth-panel" id="calcular"><span class="eyebrow">CONSULTA RÁPIDA</span>
+<h1>Calculadora corporal</h1><p class="muted">Para adultos. Seus dados não serão salvos.</p>
+{% include '_erros.html' %}
+<form action="/calcular#calcular" method="post" class="calc">{{ csrf() }}{{ peso() }}{{ bio(request.form) }}<button>Calcular</button></form>
+{% if resultado %}<div class="grid three result">
+{% for label,value,sub in [('IMC',resultado.imc,resultado.classificacao_imc),('Gordura estimada', (resultado.percentual_gordura|num ~ ' %') if resultado.percentual_gordura>=0 and resultado.percentual_gordura<=100 else '—',resultado.classificacao_gordura),('Peso de referência',resultado.peso_ideal|num ~ ' kg','IMC de referência 22')] %}
+<div><small>{{ label }}</small><b>{{ value|num }}</b>{{ sub }}</div>{% endfor %}</div>{% endif %}
+<p class="hint">O cálculo usa o IMC e a fórmula de Deurenberg. As estimativas são educativas e não substituem uma avaliação profissional.</p>
+</section>
+</div>{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% from '_campos.html' import csrf with context %}
+{% block title %}Usuários{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">ADMINISTRAÇÃO</span>
+<h1>Usuários</h1><p class="muted">Cadastre, encontre e gerencie as contas do sistema.</p>
+</div><a class="btn primary" href="/admin/usuario/novo">+ Novo usuário</a></div>
+<div class="stats-grid">
+{% for nome,n,icone in [('Total de usuários',total,'☷'),('Administradores',admins,'◎'),('Medições',registros,'✓')] %}
+<article class="stat"><div>{{ nome }}<span class="stat-icon">{{ icone }}</span></div><strong>{{ n }}</strong></article>
+{% endfor %}</div>
+<section class="panel">
+<div class="panel-head list-head"><div><h2>Todos os usuários</h2><p class="muted">{{ users|length }} resultado(s)</p></div>
+<form method="get" class="search-form"><label for="q" class="sr-only">Buscar usuários</label>
+<input type="search" name="q" id="q" placeholder="Buscar nome ou e-mail" value="{{ request.args.get('q','') }}" maxlength="100">
+<button class="btn secondary" type="submit">Buscar</button>
+{% if request.args.get('q') %}<a href="/admin/dashboard" class="text-link">Limpar</a>{% endif %}
+</form></div>
+<div class="table-scroll"><table><thead><tr><th>Usuário</th><th>Idade / Sexo</th><th>Perfil</th><th>Status</th><th>Ações</th></tr></thead><tbody>
+{% for u in users %}<tr><td><div class="person"><span class="avatar">{{ u.nome[0]|upper }}</span>
+<span><strong>{{ u.nome }}</strong><small>{{ u.email }}</small></span></div></td>
+<td>{{ u.idade }} / {{ 'M' if u.sexo else 'F' }}</td>
+<td><span class="role {{ u.role }}">{{ 'Administrador' if u.role=='admin' else 'Usuário' }}</span></td>
+<td>{{ 'Ativo' if u.ativo else 'Inativo' }}</td>
+<td><div class="actions">{% if u.user_id != g.usuario.user_id %}
+<a class="btn small secondary" href="/admin/usuario/{{ u.user_id }}/editar">Editar</a>
+{% for campo,label in [('role','Tornar usuário' if u.role=='admin' else 'Tornar admin'),('ativo','Desativar' if u.ativo else 'Ativar')] %}
+<form method="post" action="/admin/usuario/{{ u.user_id }}/{{ campo }}" data-confirm="{{ label }} · {{ u.email }}?">
+{{ csrf() }}<button class="btn small {{ 'danger' if campo=='ativo' and u.ativo else 'secondary' }}">{{ label }}</button></form>
+{% endfor %}{% else %}<a href="/perfil">Minha conta</a>{% endif %}</div></td></tr>
+{% else %}<tr><td colspan="5" class="empty">Nenhum usuário encontrado.</td></tr>{% endfor %}
+</tbody></table></div></section>{% endblock %}

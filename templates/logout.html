@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% from '_campos.html' import csrf with context %}{% block content %}<section class="card auth narrow"><h2>Sair da conta?</h2><form method="post">{{ csrf() }}<button>Sair</button></form></section>{% endblock %}

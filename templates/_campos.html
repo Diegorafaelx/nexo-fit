@@ -1,0 +1,26 @@
+{% macro csrf() %}<input type="hidden" name="_csrf" value="{{ g.csrf }}">{% endmacro %}
+{% macro bio(d) %}
+<label>Idade (anos)<input name="idade" type="number" required min="18" max="120" placeholder="28" value="{{ d.get('idade','') }}"></label>
+<label>Sexo<select required name="sexo"><option value="">Selecione</option>{% for k,v in [('0','Feminino'),('1','Masculino')] %}<option value="{{ k }}" {% if d.get('sexo')|string==k %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+<label>Altura (m)<input name="altura" required type="number" step="0.01" min="1" max="2.5" placeholder="1,70" value="{{ d.get('altura','') }}"></label>
+{% endmacro %}
+{% macro peso() %}<label>Peso (kg)<input type="number" name="peso" min="20" max="500" step="0.01" placeholder="70,5" required value="{{ request.form.get('peso','') }}"></label>{% endmacro %}
+{% macro senha(id,titulo,obrigatoria=True,login=False) %}
+<label>{{ titulo }}<span class="password"><input id="{{ id }}" name="{{ id }}" type="password" autocomplete="{{ 'current-password' if login else 'new-password' }}" {% if obrigatoria %}required{% endif %} {% if not login %}minlength="8" pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,128}"{% endif %} maxlength="128">
+<button type="button" data-toggle-password="{{ id }}" aria-label="Mostrar senha"><svg viewBox="0 0 24 24" width="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></span></label>
+{% endmacro %}
+{% macro conta(perfil=False,alvo=None) %}
+{% set d=request.form if request.method=='POST' else ((alvo or g.usuario) if perfil else {}) %}
+<form method="post" class="form-stack" data-password-pair>
+{{ csrf() }}
+<label>Nome completo<input name="nome" autocomplete="name" required minlength="2" maxlength="100" value="{{ d.get('nome','') }}"></label>
+<label>E-mail<input type="email" name="email" autocomplete="email" required maxlength="254" value="{{ d.get('email','') }}"></label>
+<div class="grid three full">{{ bio(d) }}</div>
+{{ senha('senha','Nova senha (opcional)' if perfil else 'Senha',not perfil) }}
+{{ senha('confirmar_senha','Confirmar senha',not perfil) }}
+<small class="full">Use de 8 a 128 caracteres, com letras e números.</small>
+<strong class="caps full" hidden>Caps Lock ativado</strong>
+<button class="btn primary full">{{ 'Salvar alterações' if perfil else 'Criar conta' }}</button>
+</form>
+{% endmacro %}
+

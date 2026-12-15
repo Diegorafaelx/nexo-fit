@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% from '_campos.html' import csrf,peso with context %}
+{% block title %}Meu painel{% endblock %}
+{% block scripts %}<script defer src="/static/js/chart.umd.js"></script><script defer src="/static/js/charts.js"></script>{% endblock %}
+{% block content %}
+<div class="wrap page">
+<div class="page-heading"><div><span class="eyebrow">SUA JORNADA FITNESS</span><h1>Visão geral</h1><p class="muted">Olá, {{ g.usuario.nome.split()[0] }}! Acompanhe suas atividades e seu progresso.</p></div>{% if g.usuario.role=='admin' %}<a class="btn primary" href="{{ url_for('admin.novo') }}">+ Novo usuário</a>{% endif %}</div>
+<section class="fitness-hero"><div><span class="eyebrow light">UM PASSO DE CADA VEZ</span><h2>Movimento é progresso.</h2><p>Construa sua rotina no seu ritmo. Registre sua próxima atividade.</p><a class="btn fitness-cta" href="{{ url_for('user.treinos') }}">Registrar treino →</a></div><div class="hero-art" aria-hidden="true"><span>+</span><span>↗</span></div></section>
+<div class="fitness-summary"><article class="stat"><div><span>Treinos registrados</span><span class="stat-icon">⚡</span></div><strong>{{ resumo.total }}</strong><small>Seu histórico pessoal</small></article><article class="stat"><div><span>Tempo de atividade</span><span class="stat-icon green">◷</span></div><strong>{{ resumo.minutos }} <small>min</small></strong><small>Total registrado</small></article></div>
+{% include '_erros.html' %}
+{% if itens %}{% set ultimo=itens[-1] %}
+<div class="stats-grid">
+{% for nome,valor,legenda in [('Peso atual',ultimo.peso|num ~ ' kg',ultimo.data_registro|br),('IMC',ultimo.imc|num,ultimo.classificacao_imc),('Gordura estimada',ultimo.percentual_gordura|num ~ ' %',ultimo.classificacao_gordura)] %}
+<article class="stat"><div>{{ nome }}</div><strong>{{ valor }}</strong><small>{{ legenda }}</small></article>{% endfor %}</div>{% endif %}
+<section class="card" id="medicao"><h2>Registrar nova medição</h2>
+<form method="post" enctype="multipart/form-data" action="/historico/novo" class="grid">
+{{ csrf() }}{{ peso() }}
+<label>Periodicidade<select name="periodicidade">{% for k,v in periodos.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></label>
+<label>Foto corporal obrigatória<input type="file" name="foto" accept=".jpg,.jpeg,.png,.webp" required><small>JPG, PNG ou WebP · Até 8 MB e 20 megapixels</small></label>
+<label>Observações<input name="observacoes" maxlength="500" placeholder="Como foi a medição?"></label>
+<div class="row full"><small>Use fotos fictícias na demonstração. As estimativas são educativas.</small><button>Registrar medição</button></div>
+</form></section>
+<div class="split">
+<section class="card" id="evolucao">
+<div class="row"><h2>Evolução</h2>
+<select id="periodo" aria-label="Filtrar gráfico por periodicidade"><option value="">Todos os períodos</option>{% for k,v in periodos.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+<div class="chart"><canvas id="grafico" aria-label="Peso em kg e percentual de gordura ao longo do tempo" data-itens='{{ itens|tojson }}' data-metas='{{ metas|tojson }}'></canvas><p id="vazio" hidden>Nenhuma medição neste período.</p></div></section>
+<section class="card" id="metas"><h2>Minhas metas</h2>
+{% for m in metas %}
+<form class="goal" method="post" action="/metas/{{ m.meta_id }}/alternar">
+{{ csrf() }}<strong>{{ m.titulo }}</strong>
+<p>{{ m.valor_alvo|num }} {{ 'kg' if m.metrica=='peso' else '%' }} até {{ m.prazo|br }}</p>
+<progress max="100" value="{{ 100 if m.concluida else m.progresso }}"></progress>
+<div class="row"><small>{{ 'Concluída' if m.concluida else m.progresso|string ~ '% do caminho' }}</small><button class="link">{{ 'Reabrir' if m.concluida else 'Concluir' }}</button></div></form>
+{% else %}<p>Defina um alvo para compará-lo com suas medições.</p>{% endfor %}
+<details {% if not metas %}open{% endif %}><summary>Adicionar meta</summary>
+<form class="stack" method="post" action="/metas">{{ csrf() }}
+<label>Título<input name="titulo" required maxlength="80" placeholder="Minha meta"></label>
+<div class="grid"><label>Indicador<select name="metrica"><option value="peso">Peso (kg)</option><option value="percentual_gordura">Gordura (%)</option></select></label><label>Alvo<input type="number" name="valor_alvo" step=".01" min="1" required></label></div>
+<label>Prazo<input name="prazo" type="date" min="{{ hoje }}" required></label>
+<button>Salvar meta</button></form></details></section></div>
+<section id="fotos" class="card"><h2>Linha do tempo fotográfica</h2>
+<div class="grid three"><input id="busca" type="search" aria-label="Buscar nas fotos" placeholder="Buscar data ou anotação">
+<select id="ordem" aria-label="Ordem das fotos"><option>Mais recentes</option><option>Mais antigas</option></select>
+<select id="filtro" aria-label="Filtrar fotos"><option value="">Todas as periodicidades</option>{% for k,v in periodos.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+<div class="gallery">{% for item in itens|reverse %}
+<article data-periodo="{{ item.periodicidade }}"><a href="{{ url_for('static',filename=item.url_foto) }}"><img data-fallback loading="lazy" src="{{ url_for('static',filename=item.url_foto) }}" alt="Medição de {{ item.data_registro|br }}"></a>
+<div><small>{{ periodos[item.periodicidade] }} · {{ item.data_registro|br }} {{ item.data_registro[11:16] }}</small>
+<h3>{{ item.peso|num }} kg</h3>IMC {{ item.imc|num }} · {{ item.classificacao_imc }}<br>Gordura {{ item.percentual_gordura|num }}% · {{ item.classificacao_gordura }}<p>{{ item.observacoes }}</p></div></article>
+{% endfor %}</div><p id="sem-fotos" {% if itens %}hidden{% endif %}>Nenhuma foto encontrada.</p>
+</section></div>{% endblock %}

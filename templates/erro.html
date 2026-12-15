@@ -1,0 +1,2 @@
+{% extends 'base.html' %}{% block title %}Erro {{ codigo }}{% endblock %}
+{% block content %}<section class="card auth narrow"><h2>{{ codigo }} · {{ {400:'Verifique os dados ou recarregue a página',401:'Entre na sua conta',403:'Acesso negado',404:'Página não encontrada',405:'Método não permitido',413:'Arquivo muito grande'}[codigo] }}</h2><a href="{{ '/dashboard' if g.usuario else '/login' }}">Continuar</a></section>{% endblock %}

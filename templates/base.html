@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Início{% endblock %} | Nexo Fit · Portal Saúde & Bem-Estar</title>
+<link rel="icon" href="/static/images/logo.png">
+<link rel="stylesheet" href="/static/css/base.css">
+<link rel="stylesheet" href="/static/css/style.css">
+<script defer src="/static/js/auth.js"></script>
+{% block scripts %}{% endblock %}
+</head>
+<body class="{% if g.usuario %}app-body{% else %}auth-body{% endif %}">
+{% include 'header.html' %}
+  <main class="{% if g.usuario %}workspace{% else %}auth-main{% endif %}" id="main">
+    {% if g.usuario %}<header class="topbar"><span>Meu espaço <span class="crumb">/</span> Nexo Fit</span><span class="secure"><span class="status-dot"></span> Sessão ativa</span></header>{% endif %}
+    <div class="{% if g.usuario %}content{% else %}auth-content{% endif %}">
+{% set aviso={'cadastro':'Conta criada. Entre com seu e-mail e senha.', 'inativa':'Sua conta foi desativada.', 'perfil':'Dados atualizados.', 'meta':'Meta criada.', 'medida':'Medição registrada.'}.get(request.args.get('ok')) %}
+{% if aviso %}<div role="status" class="alert sucesso">{{ aviso }}</div>{% endif %}
+{% block content %}{% endblock %}
+</div>
+<footer class="footer"><span>Nexo Fit • Portal Saúde & Bem-Estar</span><span>{{ 'Demonstração local · SQLite' if config.DEMO else 'Firebase Firestore' }}</span></footer></main></body></html>

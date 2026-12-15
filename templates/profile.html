@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% from '_campos.html' import conta,csrf with context %}
+{% block title %}{{ 'Editar usuário' if alvo else 'Meu perfil' }}{% endblock %}
+{% block content %}
+<a class="text-link back" href="{{ '/admin/dashboard' if alvo else '/dashboard' }}">← Voltar</a>
+<div class="page-heading"><div>
+<span class="eyebrow">{{ 'ADMINISTRAÇÃO' if alvo else 'MINHA CONTA' }}</span>
+<h1>{{ 'Editar usuário' if alvo else 'Meu perfil' }}</h1>
+<p class="muted">Atualize as informações da conta.</p></div></div>
+<section class="panel edit-panel">
+<div class="panel-head"><div><h2>Dados da conta</h2>
+<p class="muted">Cadastro em {{ (alvo or g.usuario).data_cadastro|br }} · {{ (alvo or g.usuario).role }}</p></div></div>
+<div class="panel-body">{% include '_erros.html' %}{{ conta(True,alvo) }}
+{% if not alvo %}
+<hr><p class="muted">Ao desativar sua conta, você sairá do portal. Só a administração poderá reativá-la.</p>
+<form class="form-actions" method="post" data-confirm="Desativar sua conta e encerrar a sessão?">
+{{ csrf() }}<button class="btn danger" name="acao" value="desativar">Desativar minha conta</button>
+</form>{% endif %}</div></section>{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Cadastro{% endblock %}
+{% block content %}
+{% if admin %}{% from '_campos.html' import conta with context %}<section class="panel panel-body edit-panel"><h1>Novo usuário</h1>{% include '_erros.html' %}{{ conta() }}</section>{% else %}<div class="auth-grid">
+  <section class="auth-visual"><a class="brand" href="{{ url_for('public.index') }}"><span class="brand-mark">NF</span><span>Nexo Fit<small>FITNESS & BEM-ESTAR</small></span></a><div class="auth-copy"><span class="eyebrow light">COMECE POR AQUI</span><h1>Seu próximo<br>melhor passo.</h1><p>Comece a registrar suas atividades e acompanhe sua evolução no seu próprio ritmo.</p><div class="visual-card"><span class="visual-icon">+</span><div><strong>Sua rotina, seu ritmo</strong><small>Crie sua conta gratuitamente</small></div></div></div><span class="visual-footer">NEXO FIT / MOVIMENTE-SE</span></section>
+  <section class="auth-panel"><span class="eyebrow">PRIMEIRO PASSO</span><h1>Crie sua conta.</h1><p class="muted">Preencha seus dados para começar.</p>{% include '_erros.html' %}
+{% from '_campos.html' import conta with context %}{{ conta() }}
+    <p class="auth-bottom">Já possui uma conta? <a href="{{ url_for('auth.login') }}">Fazer login</a></p>
+  </section>
+</div>
+{% endif %}{% endblock %}

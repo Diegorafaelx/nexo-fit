@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Meus treinos{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">DIÁRIO DE ATIVIDADES</span><h1>Meus treinos</h1><p class="muted">Registre o que você fez e acompanhe sua constância.</p></div></div>
+<div class="activity-grid">
+<section class="panel"><div class="panel-head"><div><h2>Registrar atividade</h2><p class="muted">Cada movimento conta.</p></div></div><div class="panel-body">{% include '_erros.html' %}<form method="post" class="form-stack">
+<input type="hidden" name="_csrf" value="{{ g.csrf }}">
+<label for="atividade">Atividade</label><select name="atividade" id="atividade" required><option value="">Selecione</option>{% for atividade in atividades %}<option value="{{ atividade }}">{{ atividade }}</option>{% endfor %}</select>
+<label for="minutos">Duração (minutos)</label><input type="number" name="minutos" id="minutos" min="1" max="600" step="1" required placeholder="Ex.: 30">
+<button class="btn primary full" type="submit">+ Registrar treino</button></form></div></section>
+<section class="panel activity-tip"><div class="panel-body"><span class="eyebrow">LEMBRETE</span><h2>Constância, não perfeição.</h2><p>Escolha atividades que você goste, respeite seus limites e descanse quando precisar.</p><p class="muted">O diário serve para registrar atividades já realizadas, não como prescrição de exercícios.</p></div></section></div>
+<section class="panel"><div class="panel-head"><div><h2>Meu histórico</h2><p class="muted">{{ treinos|length }} atividade(s) registrada(s).</p></div></div><div class="table-scroll"><table><thead><tr><th>Atividade</th><th>Duração</th><th>Registro</th><th>Ações</th></tr></thead><tbody>{% for treino in treinos %}<tr><td><strong>{{ treino.atividade }}</strong></td><td>{{ treino.minutos }} min</td><td>{{ treino.criado_em[8:10] }}/{{ treino.criado_em[5:7] }}/{{ treino.criado_em[:4] }}</td><td><form method="post" action="{{ url_for('user.excluir_treino', treino_id=treino.id) }}" data-confirm="Remover este treino do histórico?"><input type="hidden" name="_csrf" value="{{ g.csrf }}"><button class="btn small danger" type="submit">Excluir</button></form></td></tr>{% else %}<tr><td colspan="4" class="empty">Nenhum treino registrado. Comece pelo formulário acima!</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}
